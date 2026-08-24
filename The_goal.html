@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>勉強マイルストーン設定</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+    }
+
+    body {
+      background-color: #f4f7f6;
+      color: #333;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: #2c3e50;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #3498db;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    .list-section {
+      margin-top: 30px;
+      border-top: 2px solid #eee;
+      padding-top: 20px;
+    }
+
+    .list-title {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: #2c3e50;
+    }
+
+    .milestone-card {
+      background-color: #fafafa;
+      border-left: 4px solid #3498db;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .milestone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .milestone-title {
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .category-badge {
+      font-size: 0.75rem;
+      background-color: #e0e0e0;
+      padding: 2px 8px;
+      border-radius: 12px;
+      color: #555;
+    }
+
+    .milestone-meta {
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 6px;
+    }
+
+    .milestone-desc {
+      font-size: 0.9rem;
+      color: #444;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>勉強目標・マイルストーン設定</h1>
+
+    <!-- 目標設定フォーム -->
+    <form id="milestoneForm">
+      <div class="form-group">
+        <label for="title">目標タイトル *</label>
+        <input type="text" id="title" placeholder="例: TOEIC 700点取得" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category">カテゴリー</label>
+        <select id="category">
+          <option value="資格・検定">資格・検定</option>
+          <option value="語学">語学</option>
+          <option value="プログラミング">プログラミング</option>
+          <option value="学校・試験">学校・試験</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="targetDate">達成目標日 *</label>
+        <input type="date" id="targetDate" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">具体策・メモ</label>
+        <textarea id="description" rows="3" placeholder="例: 毎日公式問題集を10ページ進める"></textarea>
+      </div>
+
+      <button type="submit">マイルストーンを登録する</button>
+    </form>
+
+    <!-- 登録した目標の一覧表示 -->
+    <div class="list-section">
+      <h2 class="list-title">登録済みのマイルストーン</h2>
+      <div id="milestoneList">
+        <!-- JavaScriptでここにカードが追加されます -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('milestoneForm');
+    const milestoneList = document.getElementById('milestoneList');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      // フォームの値を取得
+      const title = document.getElementById('title').value;
+      const category = document.getElementById('category').value;
+      const targetDate = document.getElementById('targetDate').value;
+      const description = document.getElementById('description').value;
+
+      // カードエレメントを作成
+      const card = document.createElement('div');
+      card.className = 'milestone-card';
+
+      card.innerHTML = `
+        <div class="milestone-header">
+          <span class="milestone-title">${escapeHtml(title)}</span>
+          <span class="category-badge">${escapeHtml(category)}</span>
+        </div>
+        <div class="milestone-meta">目標期日: ${escapeHtml(targetDate)}</div>
+        ${description ? `<div class="milestone-desc">${escapeHtml(description)}</div>` : ''}
+      `;
+
+      // 一覧の先頭に追加
+      milestoneList.prepend(card);
+
+      // フォームをリセット
+      form.reset();
+    });
+
+    // エスケープ処理（セキュリティ対策）
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+    }
+  </script>
+
+</body>
+</html>
